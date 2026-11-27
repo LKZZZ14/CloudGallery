@@ -136,9 +136,12 @@ private fun safeTimestampFromLocalId(localId: String): Long = localId.toLongOrNu
 // Function to format date with fallback
 private fun formatPhotoDate(timestamp: Long): String {
     return try {
-        java.text.SimpleDateFormat("EEE d - LLLL yyyy", java.util.Locale.getDefault()).format(java.util.Date(timestamp))
+        java.text.SimpleDateFormat(
+            android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "EEEdMMMy"),
+            java.util.Locale.getDefault()
+        ).format(java.util.Date(timestamp))
     } catch (e: Exception) {
-        "Unknown Date"
+        "—"
     }
 }
 
@@ -487,8 +490,8 @@ fun LocalPhotoGrid(
         }
     }
 
-    val horizontalSpacing = 12.dp
-    val verticalSpacing = 12.dp
+    val horizontalSpacing = 2.dp
+    val verticalSpacing = 2.dp
 
     // Sync scroll to last viewed photo (backup for re-entry or updates)
     LaunchedEffect(lastViewedPhotoId, layoutCache) {
@@ -529,7 +532,7 @@ fun LocalPhotoGrid(
 
     fun getDateLabel(localId: String): String? {
         val photo = allPhotos.find { it.localId == localId } ?: return null
-        return java.text.SimpleDateFormat("EEE d - LLLL yyyy", java.util.Locale.getDefault()).format(java.util.Date(photo.displayDateMillis))
+        return formatPhotoDate(photo.displayDateMillis)
     }
 
     Column(
@@ -557,9 +560,9 @@ fun LocalPhotoGrid(
         } else if (allPhotos.isEmpty()) {
             ExpressiveEmptyState(
                 icon = Icons.Rounded.PhoneAndroid,
-                title = "No photos on device",
-                description = "Grant storage permission or capture some memories to see them appear here.",
-                actionText = "Grant Permission",
+                title = stringResource(R.string.empty_no_photos_title),
+                description = stringResource(R.string.empty_no_photos_description),
+                actionText = stringResource(R.string.grant_permission),
                 onActionClick = {
                     // Navigate to settings or trigger permission dialog
                 }
@@ -633,7 +636,6 @@ fun LocalPhotoGrid(
                     },
                     modifier = Modifier
                         .fillMaxSize()
-                        .clip(RoundedCornerShape(20.dp))
                         .background(MaterialTheme.colorScheme.background)
                         .floatingToolbarVerticalNestedScroll(
                             expanded = expanded,
@@ -642,10 +644,10 @@ fun LocalPhotoGrid(
                         ),
                     columns = GridCells.Fixed(columns),
                     contentPadding = PaddingValues(
-                        start = 16.dp,
+                        start = 2.dp,
                         top = 0.dp,
-                        end = 16.dp,
-                        bottom = 96.dp
+                        end = 2.dp,
+                        bottom = 104.dp
                     ),
                     verticalArrangement = Arrangement.spacedBy(verticalSpacing),
                     horizontalArrangement = Arrangement.spacedBy(horizontalSpacing),
@@ -675,7 +677,7 @@ fun LocalPhotoGrid(
                                         color = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(top = 8.dp, bottom = 4.dp)
+                                            .padding(start = 14.dp, end = 14.dp, top = 20.dp, bottom = 8.dp)
                                     )
                                 }
                                 is LocalGridItem.PhotoItem -> {
@@ -778,13 +780,13 @@ fun LocalPhotoItem(
                     scaleY = deletionScale * (0.92f + 0.08f * entrance)
                     translationY = (1f - entrance) * 15f
                 }
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(4.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .then(
                     if (isSelected) Modifier.border(
-                        6.dp, 
+                        4.dp, 
                         MaterialTheme.colorScheme.primary, 
-                        RoundedCornerShape(16.dp)
+                        RoundedCornerShape(4.dp)
                     ) else Modifier
                 ),
             contentAlignment = Alignment.Center
@@ -846,8 +848,8 @@ fun LocalPhotoItem(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(if (isSelected) 6.dp else 0.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .padding(if (isSelected) 4.dp else 0.dp)
+                        .clip(RoundedCornerShape(2.dp))
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
                 )
                 Box(
@@ -879,7 +881,7 @@ fun LocalPhotoItem(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.CloudDone,
-                        contentDescription = "Backed up",
+                        contentDescription = stringResource(R.string.cd_backed_up),
                         tint = Color(0xFF4CAF50),
                         modifier = Modifier.size(14.dp)
                     )
