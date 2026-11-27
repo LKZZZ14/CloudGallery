@@ -113,9 +113,12 @@ data class RemoteLayoutCache(
 // Function to format remote photo date with fallback
 private fun formatRemotePhotoDate(timestamp: Long): String {
     return try {
-        java.text.SimpleDateFormat("EEE d - LLLL yyyy", java.util.Locale.getDefault()).format(java.util.Date(timestamp))
+        java.text.SimpleDateFormat(
+            android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "EEEdMMMy"),
+            java.util.Locale.getDefault()
+        ).format(java.util.Date(timestamp))
     } catch (e: Exception) {
-        "Unknown Date"
+        "—"
     }
 }
 
@@ -251,8 +254,8 @@ fun RemotePhotosGrid(
     // Responsive grid configuration (3-6 columns, default 4)
     val gridState = rememberGridState()
     val columns = gridState.columnCount.coerceIn(3, 6)
-    val horizontalSpacing = 12.dp
-    val verticalSpacing = 12.dp
+    val horizontalSpacing = 2.dp
+    val verticalSpacing = 2.dp
 
     // Layout mode configuration
     val isDateGroupedLayout = gridState.isDateGroupedLayout
@@ -423,9 +426,9 @@ fun RemotePhotosGrid(
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 ExpressiveEmptyState(
                     icon = Icons.Rounded.Cloud,
-                    title = "No cloud photos",
-                    description = "Sync images to view your collection here anytime, anywhere.",
-                    actionText = "Start Backup",
+                    title = stringResource(R.string.empty_no_cloud_title),
+                    description = stringResource(R.string.empty_no_cloud_description),
+                    actionText = stringResource(R.string.action_start_backup),
                     onActionClick = {
                         navController.navigate(Screens.Settings.route)
                     }
@@ -491,7 +494,6 @@ fun RemotePhotosGrid(
                     },
                     modifier = Modifier
                         .fillMaxSize()
-                        .clip(RoundedCornerShape(20.dp))
                         .background(MaterialTheme.colorScheme.background)
                         .floatingToolbarVerticalNestedScroll(
                             expanded = expanded,
@@ -499,7 +501,7 @@ fun RemotePhotosGrid(
                             onCollapse = { onExpandedChange(false) },
                         ),
                     columns = GridCells.Fixed(columns),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    contentPadding = PaddingValues(start = 2.dp, end = 2.dp, top = 0.dp, bottom = 104.dp),
                     verticalArrangement = Arrangement.spacedBy(verticalSpacing),
                     horizontalArrangement = Arrangement.spacedBy(horizontalSpacing)
                 ) {
@@ -527,7 +529,7 @@ fun RemotePhotosGrid(
                                     color = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(top = 8.dp, bottom = 4.dp)
+                                        .padding(start = 14.dp, end = 14.dp, top = 20.dp, bottom = 8.dp)
                                 )
                             }
                             is RemoteGridItem.PhotoItem -> {
@@ -615,13 +617,13 @@ fun CloudPhotoItem(
                     scaleY = 0.92f + 0.08f * entrance
                     translationY = (1f - entrance) * 15f
                 }
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(4.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .then(
                     if (isSelected) Modifier.border(
                         6.dp, 
                         MaterialTheme.colorScheme.primary, 
-                        RoundedCornerShape(16.dp)
+                        RoundedCornerShape(4.dp)
                     ) else Modifier
                 ),
             contentAlignment = Alignment.Center
@@ -663,7 +665,7 @@ fun CloudPhotoItem(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(6.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(2.dp))
                             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
                     )
                 }
@@ -687,7 +689,7 @@ fun CloudPhotoItem(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Check,
-                        contentDescription = "Selected",
+                        contentDescription = stringResource(R.string.cd_selected),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(18.dp)
                     )
