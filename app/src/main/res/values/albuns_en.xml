@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_albums">Albums</string>
+    <string name="nav_albums">Albums</string>
+    <string name="albums_empty">No albums yet</string>
+</resources>
