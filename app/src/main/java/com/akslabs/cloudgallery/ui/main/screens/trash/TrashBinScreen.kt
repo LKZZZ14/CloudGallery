@@ -170,9 +170,9 @@ fun TrashBinScreen(
         if (deletedPhotos.itemCount == 0 && deletedPhotos.loadState.refresh is LoadState.NotLoading) {
             ExpressiveEmptyState(
                 icon = Icons.Rounded.DeleteOutline,
-                title = "Trash is empty",
-                description = "Stay efficient! Deleted photos will appear here before being permanently removed.",
-                actionText = "Back to Gallery",
+                title = stringResource(R.string.empty_trash_title),
+                description = stringResource(R.string.empty_trash_description),
+                actionText = stringResource(R.string.action_back_to_gallery),
                 onActionClick = {
                     navController.popBackStack()
                 }
@@ -221,7 +221,6 @@ fun TrashBinScreen(
                 },
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.background)
                     .floatingToolbarVerticalNestedScroll(
                         expanded = expanded,
@@ -229,9 +228,9 @@ fun TrashBinScreen(
                         onCollapse = { onExpandedChange(false) },
                     ),
                 columns = GridCells.Fixed(columns),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(start = 2.dp, end = 2.dp, top = 0.dp, bottom = 104.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 items(
                     count = deletedPhotos.itemCount,
@@ -297,13 +296,13 @@ fun TrashPhotoItem(
     Box(
         modifier = modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .then(
                 if (isSelected) Modifier.border(
                     6.dp, 
                     MaterialTheme.colorScheme.primary, 
-                    RoundedCornerShape(16.dp)
+                    RoundedCornerShape(4.dp)
                 ) else Modifier
             ),
         contentAlignment = Alignment.Center
@@ -338,7 +337,7 @@ fun TrashPhotoItem(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(6.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(2.dp))
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
             )
 
@@ -353,7 +352,7 @@ fun TrashPhotoItem(
             ) {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = "Selected",
+                    contentDescription = stringResource(R.string.cd_selected),
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(18.dp)
                 )
