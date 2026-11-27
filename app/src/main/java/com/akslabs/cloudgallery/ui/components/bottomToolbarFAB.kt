@@ -123,7 +123,7 @@ fun BottomToolbarFAB(
             .clip(FloatingToolbarDefaults.ContainerShape)
             .zIndex(1f),
         expanded = expanded,
-        leadingContent = { LeadingContent(navController) },
+        leadingContent = { LeadingContent(navController) { viewModel.selectAlbum(-1L) } },
         trailingContent = { TrailingContent(navController) },
         content = {
             val containerColor = if (isUploading) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer
@@ -258,7 +258,7 @@ private fun NavItem(
 }
 
 @Composable
-private fun LeadingContent(navController: NavHostController) {
+private fun LeadingContent(navController: NavHostController, onDeviceClick: () -> Unit) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val isSelected = currentRoute == Screens.LocalPhotos.route
@@ -268,6 +268,7 @@ private fun LeadingContent(navController: NavHostController) {
         label = stringResource(R.string.nav_device),
         selected = isSelected,
         onClick = {
+            onDeviceClick()
             navController.navigate(Screens.LocalPhotos.route) {
                 popUpTo(navController.graph.startDestinationId) { saveState = true }
                 launchSingleTop = true
