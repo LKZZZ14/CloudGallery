@@ -314,8 +314,11 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                     TopAppBar(
                                         title = {
                                             Column(modifier = Modifier.padding(top = 30.dp)) {
+                                                val albumsList by viewModel.albums.collectAsStateWithLifecycle()
+                                                val openAlbumId by viewModel.selectedAlbumId.collectAsStateWithLifecycle()
+                                                val openAlbumName = albumsList.firstOrNull { it.id == openAlbumId && it.id != -1L }?.label
                                                 val titleText = when (currentRoute) {
-                                                    Screens.LocalPhotos.route -> stringResource(R.string.title_device_photos)
+                                                    Screens.LocalPhotos.route -> openAlbumName ?: stringResource(R.string.title_device_photos)
                                                     Screens.RemotePhotos.route -> stringResource(R.string.title_cloud_gallery)
                                                     Screens.TrashBin.route -> stringResource(R.string.title_trash_bin)
                                                     Screens.Albums.route -> stringResource(R.string.title_albums)
