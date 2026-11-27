@@ -70,6 +70,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import com.akslabs.cloudgallery.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
@@ -123,7 +125,7 @@ fun AlbumChipBar(
                     .fadingEdges(listState)
                     .padding(vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(start = 8.dp, end = 64.dp),
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp),
                 state = listState
             ) {
                 items(
@@ -168,7 +170,7 @@ fun AlbumChipBar(
                             ) {
                                 // ── Label text ──────────────────────────────────
                                 // Maps to reference `Text(text = title, ...)`
-                                val title = if (album.id == -1L) "All" else album.label
+                                val title = if (album.id == -1L) stringResource(R.string.album_all) else album.label
                                 var measuredWidth by remember { mutableStateOf(1.dp) }
                                 val density = LocalDensity.current
 
@@ -246,7 +248,7 @@ fun AlbumChipBar(
                                 }
                             }
                         },
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(20.dp),
                         colors = FilterChipDefaults.filterChipColors(
                             // Maps to reference `selectedColor = secondaryContainer`
                             selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -260,32 +262,6 @@ fun AlbumChipBar(
                 }
             }
 
-            // ── Expand/collapse toggle (Circular M3 Expressive Toggle) ──
-            Surface(
-                onClick = { showThumbnails = !showThumbnails },
-                modifier = Modifier
-                    .padding(end = 3.dp)
-                    .size(34.dp),
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceDim,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-//                tonalElevation = 2.dp,
-//                shadowElevation = 2.dp
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    val rotation by animateFloatAsState(
-                        targetValue = if (showThumbnails) 180f else 0f,
-                        label = "arrow_rotation"
-                    )
-                    Icon(
-                        imageVector = Icons.Rounded.KeyboardArrowDown,
-                        contentDescription = if (showThumbnails) "Collapse albums" else "Expand albums",
-                        modifier = Modifier
-                            .rotate(rotation)
-                            .size(24.dp)
-                    )
-                }
-            }
         }
     }
 }

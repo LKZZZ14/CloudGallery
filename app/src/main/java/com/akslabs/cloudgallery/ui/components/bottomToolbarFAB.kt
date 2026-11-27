@@ -58,6 +58,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import com.akslabs.cloudgallery.R
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.work.OneTimeWorkRequestBuilder
@@ -142,7 +148,7 @@ fun BottomToolbarFAB(
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
                     ) {
                         Text(
-                            text = "Long press to manage uploads",
+                            text = stringResource(R.string.tooltip_long_press_uploads),
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.padding(6.dp)
                         )
@@ -171,18 +177,18 @@ fun BottomToolbarFAB(
                                             WorkModule.PeriodicBackup.enqueue(onlySchedule = true)
                                         }
 
-                                        Toast.makeText(context, "Upload stopped", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.toast_upload_stopped), Toast.LENGTH_SHORT).show()
                                         NotificationHelper.showBackupStoppedNotification(context)
                                     } catch (e: Exception) {
-                                        Toast.makeText(context, "Error stopping upload", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.toast_error_stopping_upload), Toast.LENGTH_SHORT).show()
                                     }
                                 } else {
                                     try {
                                         WorkModule.PeriodicBackup.enqueue(type = "manual_backup")
-                                        Toast.makeText(context, "Backup started", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.toast_backup_started), Toast.LENGTH_SHORT).show()
                                         NotificationHelper.showBackupStartedNotification(context)
                                     } catch (e: Exception) {
-                                        Toast.makeText(context, "Error starting backup", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.toast_error_starting_backup), Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             },
@@ -200,7 +206,7 @@ fun BottomToolbarFAB(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Rounded.ArrowUpward,
-                                    contentDescription = "Uploading",
+                                    contentDescription = stringResource(R.string.cd_uploading),
                                     modifier = Modifier
                                         .offset(y = offsetY.dp)
                                         .graphicsLayer { this.alpha = alpha },
@@ -210,7 +216,7 @@ fun BottomToolbarFAB(
                         } else {
                             Icon(
                                 imageVector = Icons.Rounded.ArrowUpward,
-                                contentDescription = "Upload"
+                                contentDescription = stringResource(R.string.nav_upload)
                             )
                         }
                     }
@@ -221,13 +227,45 @@ fun BottomToolbarFAB(
 }
 
 @Composable
+private fun NavItem(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(24.dp)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = color,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
 private fun LeadingContent(navController: NavHostController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val isDarkTheme = isSystemInDarkTheme()
     val isSelected = currentRoute == Screens.LocalPhotos.route
 
-    IconButton(
+    NavItem(
+        icon = Icons.Rounded.PhoneAndroid,
+        label = stringResource(R.string.nav_device),
+        selected = isSelected,
         onClick = {
             navController.navigate(Screens.LocalPhotos.route) {
                 popUpTo(navController.graph.startDestinationId) { saveState = true }
@@ -235,28 +273,23 @@ private fun LeadingContent(navController: NavHostController) {
                 restoreState = true
             }
         }
-    ) {
-        Icon(
-            imageVector = Icons.Rounded.PhoneAndroid,
-            contentDescription = "Device Photos",
-            tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+    )
 
-    Spacer(modifier = Modifier.size(18.dp))
+    Spacer(modifier = Modifier.size(12.dp))
 }
 
 @Composable
 private fun TrailingContent(navController: NavHostController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-
     val isCloudSelected = currentRoute == Screens.RemotePhotos.route
-    val isDarkTheme = isSystemInDarkTheme()
 
-    Spacer(modifier = Modifier.size(18.dp))
+    Spacer(modifier = Modifier.size(12.dp))
 
-    IconButton(
+    NavItem(
+        icon = Icons.Rounded.Cloud,
+        label = stringResource(R.string.nav_cloud),
+        selected = isCloudSelected,
         onClick = {
             navController.navigate(Screens.RemotePhotos.route) {
                 popUpTo(navController.graph.startDestinationId) { saveState = true }
@@ -264,11 +297,5 @@ private fun TrailingContent(navController: NavHostController) {
                 restoreState = true
             }
         }
-    ) {
-        Icon(
-            imageVector = Icons.Rounded.Cloud,
-            contentDescription = "Cloud Photos",
-            tint = if (isCloudSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+    )
 }
