@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -268,6 +269,21 @@ private fun LeadingContent(navController: NavHostController) {
         selected = isSelected,
         onClick = {
             navController.navigate(Screens.LocalPhotos.route) {
+                popUpTo(navController.graph.startDestinationId) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    )
+
+    Spacer(modifier = Modifier.size(4.dp))
+
+    NavItem(
+        icon = Icons.Rounded.PhotoLibrary,
+        label = stringResource(R.string.nav_albums),
+        selected = currentRoute == Screens.Albums.route,
+        onClick = {
+            navController.navigate(Screens.Albums.route) {
                 popUpTo(navController.graph.startDestinationId) { saveState = true }
                 launchSingleTop = true
                 restoreState = true
