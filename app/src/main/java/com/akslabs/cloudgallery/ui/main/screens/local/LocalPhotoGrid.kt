@@ -538,19 +538,6 @@ fun LocalPhotoGrid(
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-        // ── Album chip bar (maps to reference topBar) ──────────────────
-        androidx.compose.animation.AnimatedVisibility(
-            visible = showTopBars,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut()
-        ) {
-            AlbumChipBar(
-                albums = albums,
-                selectedAlbumId = selectedAlbumId,
-                onAlbumSelected = onAlbumSelected
-            )
-        }
-
         Box(
             modifier = Modifier.fillMaxSize()
         ) {
