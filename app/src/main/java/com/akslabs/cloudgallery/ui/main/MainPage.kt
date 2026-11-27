@@ -318,6 +318,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                     Screens.LocalPhotos.route -> stringResource(R.string.title_device_photos)
                                                     Screens.RemotePhotos.route -> stringResource(R.string.title_cloud_gallery)
                                                     Screens.TrashBin.route -> stringResource(R.string.title_trash_bin)
+                                                    Screens.Albums.route -> stringResource(R.string.title_albums)
                                                     else -> stringResource(R.string.title_cloud_gallery)
                                                 }
                                                 Text(
@@ -406,6 +407,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                         }
                                                     }
                                                 }
+                                                if (currentRoute != Screens.Albums.route) {
                                                 // Grid options menu button
                                                 Box {
                                                     Surface(
@@ -493,6 +495,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                             }
                                                         )
                                                     }
+                                                }
                                                 }
 
                                                 // Settings button
