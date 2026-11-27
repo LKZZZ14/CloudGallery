@@ -17,6 +17,7 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.akslabs.cloudgallery.ui.main.MainViewModel
 import com.akslabs.cloudgallery.ui.main.screens.local.LocalPhotoGrid
+import com.akslabs.cloudgallery.ui.main.screens.local.AlbumsScreen
 import com.akslabs.cloudgallery.ui.main.screens.remote.RemotePhotosGrid
 import com.akslabs.cloudgallery.ui.main.screens.settings.SettingsScreen
 import com.akslabs.cloudgallery.ui.main.screens.trash.TrashBinScreen
@@ -240,6 +241,20 @@ fun AppNavHost(
                 sharedTransitionScope = sharedTransitionScope,
                 animatedVisibilityScope = this@composable,
                 onPhotoChanged = { newId -> viewModel.updateLastViewedPhotoId(newId) }
+            )
+        }
+
+        composable(route = Screens.Albums.route) {
+            val albums by viewModel.albums.collectAsStateWithLifecycle()
+            AlbumsScreen(
+                albums = albums,
+                onAlbumClick = { album ->
+                    viewModel.selectAlbum(album.id)
+                    navController.navigate(Screens.LocalPhotos.route) {
+                        popUpTo(Screens.LocalPhotos.route) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                }
             )
         }
 

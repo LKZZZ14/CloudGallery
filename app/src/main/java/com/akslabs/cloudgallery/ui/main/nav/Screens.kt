@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -15,6 +16,9 @@ sealed class Screens(val displayTitle: String, val route: String, val icon: Imag
 
     data object LocalPhotos :
         Screens(displayTitle = "Device", route = "device", icon = Icons.Default.Smartphone)
+
+    data object Albums :
+        Screens(displayTitle = "Albums", route = "albums", icon = Icons.Default.PhotoLibrary)
 
     data object Settings :
         Screens(displayTitle = "Settings", route = "settings", icon = Icons.Default.Settings)
