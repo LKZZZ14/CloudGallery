@@ -187,11 +187,12 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
 
     // Status bar control for immersive experience
     val view = LocalView.current
+    val isDarkTheme = androidx.compose.foundation.isSystemInDarkTheme()
     SideEffect {
         val window = (view.context as androidx.activity.ComponentActivity).window
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = android.graphics.Color.TRANSPARENT
-        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !isDarkTheme
     }
 
     LaunchedEffect(viewModel) {
@@ -290,7 +291,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                 remoteDao.restore(id)
                                             }
                                             withContext(Dispatchers.Main) {
-                                                ctx.toastFromMainThread("Restored ${selectedPhotos.size} photos")
+                                                ctx.toastFromMainThread(ctx.getString(R.string.toast_restored_n, selectedPhotos.size))
                                                 clearSelection()
                                             }
                                         }
@@ -302,7 +303,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                 remoteDao.delete(id)
                                             }
                                             withContext(Dispatchers.Main) {
-                                                ctx.toastFromMainThread("Deleted ${selectedPhotos.size} photos permanently")
+                                                ctx.toastFromMainThread(ctx.getString(R.string.toast_deleted_permanently_n, selectedPhotos.size))
                                                 clearSelection()
                                             }
                                         }
@@ -314,15 +315,15 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                         title = {
                                             Column(modifier = Modifier.padding(top = 30.dp)) {
                                                 val titleText = when (currentRoute) {
-                                                    Screens.LocalPhotos.route -> " Device Photos"
-                                                    Screens.RemotePhotos.route -> " Cloud Gallery"
-                                                    Screens.TrashBin.route -> " Trash Bin"
-                                                    else -> " Cloud Gallery"
+                                                    Screens.LocalPhotos.route -> stringResource(R.string.title_device_photos)
+                                                    Screens.RemotePhotos.route -> stringResource(R.string.title_cloud_gallery)
+                                                    Screens.TrashBin.route -> stringResource(R.string.title_trash_bin)
+                                                    else -> stringResource(R.string.title_cloud_gallery)
                                                 }
                                                 Text(
                                                     text = titleText,
                                                     style = MaterialTheme.typography.headlineSmall,
-                                                    fontWeight = FontWeight.ExtraBold,
+                                                    fontWeight = FontWeight.SemiBold,
                                                     color = MaterialTheme.colorScheme.onSurface,
                                                     letterSpacing = (-0.5).sp,
 //                                                    modifier = Modifier.padding(bottom = 2.dp)
@@ -353,38 +354,13 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                     }
                                                     
                                                     
-                                                Row(
-                                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    modifier = Modifier.padding(start = 2.dp).offset(y = (-2).dp)
-                                                ) {
-                                                    Surface(
-                                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
-                                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                        shape = CircleShape
-                                                    ) {
-                                                        Text(
-                                                            text = "$count photos",
-                                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                                            style = MaterialTheme.typography.labelMedium,
-                                                            fontWeight = FontWeight.ExtraBold,
-                                                            letterSpacing = 0.2.sp
-                                                        )
-                                                    }
-                                                    Surface(
-                                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
-                                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                        shape = CircleShape
-                                                    ) {
-                                                        Text(
-                                                            text = android.text.format.Formatter.formatFileSize(context, totalSize),
-                                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
-                                                            style = MaterialTheme.typography.labelMedium,
-                                                            fontWeight = FontWeight.ExtraBold,
-                                                            letterSpacing = 0.2.sp
-                                                        )
-                                                    }
-                                                }
+                                                Text(
+                                                    text = stringResource(R.string.photos, count) + "  ·  " +
+                                                        android.text.format.Formatter.formatFileSize(context, totalSize),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.padding(start = 2.dp)
+                                                )
                                                 }
                                             }
                                         },
@@ -399,7 +375,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                     Box(contentAlignment = Alignment.Center) {
                                                         Icon(
                                                             imageVector = Icons.Rounded.ArrowBack,
-                                                            contentDescription = "Back",
+                                                            contentDescription = stringResource(R.string.cd_back),
                                                             modifier = Modifier.size(20.dp),
                                                             tint = MaterialTheme.colorScheme.onSurface
                                                         )
@@ -423,7 +399,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                         Box(contentAlignment = Alignment.Center) {
                                                             Icon(
                                                                 imageVector = Icons.Rounded.DeleteOutline,
-                                                                contentDescription = "Trash Bin",
+                                                                contentDescription = stringResource(R.string.cd_trash_bin),
                                                                 modifier = Modifier.size(20.dp),
                                                                 tint = MaterialTheme.colorScheme.onSurface
                                                             )
@@ -441,7 +417,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                         Box(contentAlignment = Alignment.Center) {
                                                             Icon(
                                                                 imageVector = Icons.Rounded.Dashboard,
-                                                                contentDescription = "Grid options",
+                                                                contentDescription = stringResource(R.string.cd_grid_options),
                                                                 modifier = Modifier.size(20.dp),
                                                                 tint = MaterialTheme.colorScheme.onSurface
                                                             )
@@ -455,7 +431,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                         modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                                     ) {
                                                         Text(
-                                                            text = "Layout",
+                                                            text = stringResource(R.string.menu_layout),
                                                             style = MaterialTheme.typography.labelMedium,
                                                             fontWeight = FontWeight.Bold,
                                                             color = MaterialTheme.colorScheme.primary,
@@ -463,7 +439,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                         )
 
                                                         DropdownMenuItem(
-                                                            text = { Text("Grid View") },
+                                                            text = { Text(stringResource(R.string.menu_grid_view)) },
                                                             leadingIcon = { Icon(Icons.Rounded.GridView, contentDescription = null, modifier = Modifier.size(20.dp)) },
                                                             onClick = {
                                                                 gridState.updateDateGroupedLayout(false)
@@ -472,7 +448,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                             colors = if (!gridState.isDateGroupedLayout) MenuDefaults.itemColors(textColor = MaterialTheme.colorScheme.primary, leadingIconColor = MaterialTheme.colorScheme.primary) else MenuDefaults.itemColors()
                                                         )
                                                         DropdownMenuItem(
-                                                            text = { Text("Date Grouped") },
+                                                            text = { Text(stringResource(R.string.menu_date_grouped)) },
                                                             leadingIcon = { Icon(Icons.Rounded.CalendarToday, contentDescription = null, modifier = Modifier.size(20.dp)) },
                                                             onClick = {
                                                                 gridState.updateDateGroupedLayout(true)
@@ -483,7 +459,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
                                                         
                                                         Text(
-                                                            text = "Columns",
+                                                            text = stringResource(R.string.menu_columns),
                                                             style = MaterialTheme.typography.labelMedium,
                                                             fontWeight = FontWeight.Bold,
                                                             color = MaterialTheme.colorScheme.primary,
@@ -491,7 +467,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                         )
                                                         listOf(3, 4, 5, 6).forEach { columnCount ->
                                                             DropdownMenuItem(
-                                                                text = { Text("$columnCount columns") },
+                                                                text = { Text(stringResource(R.string.menu_n_columns, columnCount)) },
                                                                 leadingIcon = { 
                                                                     Icon(
                                                                         if (columnCount == gridState.columnCount) Icons.Rounded.RadioButtonChecked else Icons.Rounded.RadioButtonUnchecked,
@@ -509,7 +485,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
                                                         
                                                         DropdownMenuItem(
-                                                            text = { Text("Thumbnail Quality") },
+                                                            text = { Text(stringResource(R.string.menu_thumbnail_quality)) },
                                                             leadingIcon = { Icon(Icons.Rounded.HighQuality, contentDescription = null, modifier = Modifier.size(20.dp)) },
                                                             onClick = {
                                                                 showThumbnailResolutionDialog = true
@@ -533,7 +509,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                                     Box(contentAlignment = Alignment.Center) {
                                                         Icon(
                                                             imageVector = Icons.Rounded.Settings,
-                                                            contentDescription = "Settings",
+                                                            contentDescription = stringResource(R.string.cd_settings),
                                                             modifier = Modifier.size(20.dp),
                                                             tint = MaterialTheme.colorScheme.onSurface
                                                         )
@@ -619,14 +595,17 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                 mutableStateOf(Preferences.getInt(Preferences.thumbnailResolutionKey, Preferences.defaultThumbnailResolution).toString()) 
             }
             var errorMessage by remember { mutableStateOf<String?>(null) }
+            val errInvalid = stringResource(R.string.thumb_error_invalid)
+            val errMin = stringResource(R.string.thumb_error_min)
+            val errMax = stringResource(R.string.thumb_error_max)
 
             AlertDialog(
                 onDismissRequest = { showThumbnailResolutionDialog = false },
-                title = { Text("Grid Thumbnail Resolution") },
+                title = { Text(stringResource(R.string.thumb_dialog_title)) },
                 text = {
                     Column {
                         Text(
-                            text = "Set the resolution (in pixels) for image thumbnails in the grid. Lower values load faster but with less quality. Higher values provide better quality but may load slower.",
+                            text = stringResource(R.string.thumb_dialog_text),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -637,7 +616,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                                 inputValue = it
                                 errorMessage = null
                             },
-                            label = { Text("Resolution (px)") },
+                            label = { Text(stringResource(R.string.thumb_dialog_label)) },
                             placeholder = { Text("150") },
                             isError = errorMessage != null,
                             supportingText = errorMessage?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
@@ -645,7 +624,7 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                             singleLine = true
                         )
                         Text(
-                            text = "Recommended: 100-300px",
+                            text = stringResource(R.string.thumb_dialog_recommended),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 4.dp)
@@ -657,25 +636,25 @@ fun MainPage(viewModel: MainViewModel = screenScopedViewModel()) {
                         onClick = {
                             val value = inputValue.toIntOrNull()
                             when {
-                                value == null -> errorMessage = "Please enter a valid number"
-                                value < 10 -> errorMessage = "Minimum resolution is 10px"
-                                value > 500 -> errorMessage = "Maximum resolution is 500px"
+                                value == null -> errorMessage = errInvalid
+                                value < 10 -> errorMessage = errMin
+                                value > 500 -> errorMessage = errMax
                                 else -> {
                                     Preferences.edit { putInt(Preferences.thumbnailResolutionKey, value) }
                                     showThumbnailResolutionDialog = false
                                     scope.launch {
-                                        context.toastFromMainThread("Thumbnail resolution set to ${value}px")
+                                        context.toastFromMainThread(context.getString(R.string.thumb_set_to, value))
                                     }
                                 }
                             }
                         }
                     ) {
-                        Text("Set")
+                        Text(stringResource(R.string.button_set))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showThumbnailResolutionDialog = false }) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.cancel))
                     }
                 }
             )
@@ -726,12 +705,12 @@ fun SelectionTopAppBar(
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             scope.launch {
-                context.toastFromMainThread("Photos deleted successfully.")
+                context.toastFromMainThread(context.getString(R.string.toast_photos_deleted))
             }
             onDeletionComplete()
         } else {
             scope.launch {
-                context.toastFromMainThread("Couldn't get permission to delete photos.")
+                context.toastFromMainThread(context.getString(R.string.toast_no_delete_permission))
             }
         }
         onClearSelection()
@@ -757,7 +736,7 @@ fun SelectionTopAppBar(
                             ) {
                                 Icon(
                                     Icons.Rounded.Close,
-                                    contentDescription = "Close selection mode",
+                                    contentDescription = stringResource(R.string.cd_close_selection),
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -775,7 +754,7 @@ fun SelectionTopAppBar(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "$selectedCount Selected",
+                                text = stringResource(R.string.n_selected, selectedCount),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.ExtraBold,
                                 letterSpacing = 0.sp
@@ -802,7 +781,7 @@ fun SelectionTopAppBar(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Rounded.ChecklistRtl,
-                                contentDescription = if (areAllSelected) "Deselect All" else "Select All",
+                                contentDescription = stringResource(if (areAllSelected) R.string.cd_deselect_all else R.string.cd_select_all),
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -817,7 +796,7 @@ fun SelectionTopAppBar(
                             IconButton(onClick = { showExtraActions = true }) {
                                 Icon(
                                     imageVector = Icons.Rounded.MoreVert,
-                                    contentDescription = "More actions",
+                                    contentDescription = stringResource(R.string.cd_more_actions),
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -829,15 +808,15 @@ fun SelectionTopAppBar(
                         ) {
                             if (currentRoute == Screens.LocalPhotos.route) { // Device photos
                                 DropdownMenuItem(
-                                    text = { Text("Upload to Cloud") },
+                                    text = { Text(stringResource(R.string.action_upload_to_cloud)) },
                                     leadingIcon = { Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(20.dp)) },
                                     onClick = {
                                         showExtraActions = false
                                         scope.launch {
-                                            context.toastFromMainThread("Uploading selected images to Cloud...")
+                                            context.toastFromMainThread(context.getString(R.string.toast_uploading_selected))
                                             val channelId = Preferences.getEncryptedLong(Preferences.channelId, 0L)
                                             if (channelId == 0L) {
-                                                context.toastFromMainThread("Please configure Telegram channel in settings first.")
+                                                context.toastFromMainThread(context.getString(R.string.toast_configure_channel))
                                                 return@launch
                                             }
 
@@ -849,14 +828,14 @@ fun SelectionTopAppBar(
                                                     }
                                                 }
                                             }
-                                            context.toastFromMainThread("Photos queued for upload")
+                                            context.toastFromMainThread(context.getString(R.string.toast_photos_queued))
 
                                             onClearSelection()
                                         }
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Delete From Device", fontWeight = FontWeight.SemiBold) },
+                                    text = { Text(stringResource(R.string.action_delete_from_device), fontWeight = FontWeight.SemiBold) },
                                     leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                                     onClick = {
                                         showExtraActions = false
@@ -878,18 +857,18 @@ fun SelectionTopAppBar(
                                                         }
                                                     }
                                                     withContext(Dispatchers.Main) {
-                                                        context.toastFromMainThread("$deletedCount photos deleted.")
+                                                        context.toastFromMainThread(context.getString(R.string.toast_n_photos_deleted, deletedCount))
                                                         onDeletionComplete()
                                                         onClearSelection()
                                                     }
                                                 } catch (e: SecurityException) {
                                                     withContext(Dispatchers.Main) {
-                                                        context.toastFromMainThread("Permission denied. Could not delete photos.")
+                                                        context.toastFromMainThread(context.getString(R.string.toast_permission_denied_delete))
                                                     }
                                                     Log.e("Delete", "SecurityException while deleting photos.", e)
                                                 } catch (e: Exception) {
                                                      withContext(Dispatchers.Main) {
-                                                        context.toastFromMainThread("Error deleting photos.")
+                                                        context.toastFromMainThread(context.getString(R.string.toast_error_deleting))
                                                     }
                                                     Log.e("Delete", "Error while deleting photos.", e)
                                                 }
@@ -900,20 +879,20 @@ fun SelectionTopAppBar(
                             } else if (currentRoute == Screens.RemotePhotos.route) { // Cloud photos
                                 val viewModel: RemoteViewModel = screenScopedViewModel()
                                 DropdownMenuItem(
-                                    text = { Text("Move to Trash Bin", fontWeight = FontWeight.SemiBold) },
+                                    text = { Text(stringResource(R.string.action_move_to_trash), fontWeight = FontWeight.SemiBold) },
                                     leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                                     onClick = {
                                         showExtraActions = false
                                         scope.launch {
                                             viewModel.moveToTrash(selectedPhotos)
-                                            context.toastFromMainThread("Moved ${selectedPhotos.size} photos to Trash Bin")
+                                            context.toastFromMainThread(context.getString(R.string.toast_moved_to_trash_n, selectedPhotos.size))
                                             onClearSelection()
                                         }
                                     }
                                 )
                             } else if (currentRoute == Screens.TrashBin.route) { // Trash Bin
                                 DropdownMenuItem(
-                                    text = { Text("Restore", fontWeight = FontWeight.SemiBold) },
+                                    text = { Text(stringResource(R.string.action_restore), fontWeight = FontWeight.SemiBold) },
                                     leadingIcon = { Icon(Icons.Default.Cloud, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                                     onClick = {
                                         showExtraActions = false
@@ -921,7 +900,7 @@ fun SelectionTopAppBar(
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Delete Permanently", fontWeight = FontWeight.SemiBold) },
+                                    text = { Text(stringResource(R.string.action_delete_permanently), fontWeight = FontWeight.SemiBold) },
                                     leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                                     onClick = {
                                         showExtraActions = false
@@ -941,7 +920,7 @@ fun SelectionTopAppBar(
                                 currentGlideBehavior = value
                             }
                             DropdownMenuItem(
-                                text = { Text("Glide: ${if (currentGlideBehavior == "Toggle") "Toggle Selection" else "Select Only"}", fontWeight = FontWeight.SemiBold) },
+                                text = { Text(stringResource(if (currentGlideBehavior == "Toggle") R.string.glide_toggle else R.string.glide_select_only), fontWeight = FontWeight.SemiBold) },
                                 leadingIcon = { Icon(Icons.Default.Smartphone, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                                 onClick = {
                                     onGlideBehaviorChange(if (currentGlideBehavior == "Toggle") "Fixed" else "Toggle")
