@@ -318,7 +318,7 @@ fun TrashPhotoItem(
                 .allowHardware(true)
                 .bitmapConfig(android.graphics.Bitmap.Config.RGB_565) // Forced for memory efficiency
                 .diskCachePolicy(coil.request.CachePolicy.ENABLED)
-                .crossfade(200)
+                .crossfade(false)
                 .build()
         }
         
