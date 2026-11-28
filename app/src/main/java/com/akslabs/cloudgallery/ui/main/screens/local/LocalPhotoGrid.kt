@@ -282,6 +282,7 @@ fun LocalPhotoGrid(
     
     // Responsive grid configuration (3-6 columns, default 4)
     val columns = gridState.columnCount.coerceIn(3, 6)
+    val deletedIdSet = remember(deletedPhotoIds) { deletedPhotoIds.toSet() }
     
     // Create layout cache off-thread to prevent UI jank
     var layoutCache by remember { 
@@ -353,37 +354,6 @@ fun LocalPhotoGrid(
         initialFirstVisibleItemScrollOffset = initialOffset
     )
 
-    // Calculate Scroll Velocity for Adaptive Loading
-    var scrollVelocity by remember { mutableStateOf(0f) }
-    LaunchedEffect(lazyGridState) {
-        var lastOffset = lazyGridState.firstVisibleItemScrollOffset
-        var lastIndex = lazyGridState.firstVisibleItemIndex
-        var lastTime = System.currentTimeMillis()
-        
-        snapshotFlow { 
-            Triple(lazyGridState.firstVisibleItemScrollOffset, lazyGridState.firstVisibleItemIndex, lazyGridState.isScrollInProgress) 
-        }
-        .collect { (offset, index, isScrolling) ->
-            if (!isScrolling) {
-                scrollVelocity = 0f
-                lastOffset = offset
-                lastIndex = index
-                lastTime = System.currentTimeMillis()
-                return@collect
-            }
-            
-            val currentTime = System.currentTimeMillis()
-            val deltaT = (currentTime - lastTime).coerceAtLeast(1)
-            // Approximate pixels traveled (item height is roughly 150dp -> 450px)
-            val deltaX = (index - lastIndex) * 450 + (offset - lastOffset)
-            scrollVelocity = kotlin.math.abs(deltaX.toFloat() / deltaT * 1000f)
-            
-            lastOffset = offset
-            lastIndex = index
-            lastTime = currentTime
-        }
-    }
-    val isScrollingFast = scrollVelocity > 2500f // px per second
 
 
     // Intelligent Directional Prefetching (V3)
@@ -670,14 +640,13 @@ fun LocalPhotoGrid(
                                 is LocalGridItem.PhotoItem -> {
                                     val p = item.photo
                                     val isSelected = selectedPhotos.contains(p.localId)
-                                    val isDeleted = deletedPhotoIds.contains(p.localId)
+                                    val isDeleted = deletedIdSet.contains(p.localId)
                                     LocalPhotoItem(
                                         photo = p,
                                         index = item.originalIndex,
                                         isSelected = isSelected,
                                         isDeleted = isDeleted,
                                         isScrollbarDragging = isScrollbarDragging,
-                                        isScrollingFast = isScrollingFast,
                                         thumbnailResolution = thumbnailResolution,
                                         sharedTransitionScope = sharedTransitionScope,
                                         animatedVisibilityScope = animatedVisibilityScope,
@@ -724,23 +693,6 @@ fun LocalPhotoItem(
 ) {
     val context = LocalContext.current
     
-    // Performance: Disable entrance animations during active scrollbar dragging
-    val skipEntrance = isScrollbarDragging
-    var isVisible by remember { mutableStateOf(skipEntrance) }
-    
-    if (!skipEntrance && !isVisible) {
-        LaunchedEffect(Unit) {
-            delay((index % 6) * 30L) // Stagger
-            isVisible = true
-        }
-    }
-
-    val animatedValues by animateFloatAsState(
-        targetValue = if (isVisible) 1f else 0f,
-        animationSpec = if (!skipEntrance) tween(250) else snap(),
-        label = "item_entrance"
-    )
-
     val deletionScale by animateFloatAsState(
         targetValue = if (isDeleted) 0.8f else 1f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
@@ -761,11 +713,8 @@ fun LocalPhotoItem(
                 )
                 .aspectRatio(1f)
                 .graphicsLayer {
-                    val entrance = if (skipEntrance) 1f else animatedValues
-                    // Removed alpha = entrance to keep placeholder visible
-                    scaleX = deletionScale * (0.92f + 0.08f * entrance)
-                    scaleY = deletionScale * (0.92f + 0.08f * entrance)
-                    translationY = (1f - entrance) * 15f
+                    scaleX = deletionScale
+                    scaleY = deletionScale
                 }
                 .clip(RoundedCornerShape(4.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
@@ -811,7 +760,7 @@ fun LocalPhotoItem(
                             size(64, 64)
                             memoryCacheKey("micro_${photo.localId}")
                         } else {
-                            crossfade(if (skipEntrance) 0 else 200)
+                            crossfade(false)
                             placeholderMemoryCacheKey("micro_${photo.localId}")
                         }
                     }
@@ -823,12 +772,7 @@ fun LocalPhotoItem(
                 contentDescription = stringResource(R.string.photo),
                 contentScale = ContentScale.Crop,
                 imageLoader = ImageLoaderModule.thumbnailImageLoader,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        // Apply entrance alpha ONLY to the image
-                        alpha = if (skipEntrance) 1f else animatedValues
-                    }
+                modifier = Modifier.fillMaxSize()
             )
 
             if (isSelected) {
