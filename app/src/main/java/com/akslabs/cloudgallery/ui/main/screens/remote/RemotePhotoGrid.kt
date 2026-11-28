@@ -580,23 +580,6 @@ fun CloudPhotoItem(
 ) {
     val context = LocalContext.current
 
-    // Performance: Disable entrance animations during active scrollbar dragging
-    val skipEntrance = isScrollbarDragging
-    var isVisible by remember { mutableStateOf(skipEntrance) }
-    
-    if (!skipEntrance && !isVisible) {
-        LaunchedEffect(Unit) {
-            delay((index % 6) * 30L) // Stagger
-            isVisible = true
-        }
-    }
-
-    val animatedValues by animateFloatAsState(
-        targetValue = if (isVisible) 1f else 0f,
-        animationSpec = if (!skipEntrance) tween(250) else snap(),
-        label = "item_entrance"
-    )
-
     with(sharedTransitionScope) {
         Box(
             modifier = modifier
@@ -610,13 +593,6 @@ fun CloudPhotoItem(
                     } else Modifier
                 )
                 .aspectRatio(1f)
-                .graphicsLayer {
-                    val entrance = if (skipEntrance) 1f else animatedValues
-                    // Removed alpha = entrance to keep placeholder icon visible
-                    scaleX = 0.92f + 0.08f * entrance
-                    scaleY = 0.92f + 0.08f * entrance
-                    translationY = (1f - entrance) * 15f
-                }
                 .clip(RoundedCornerShape(4.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .then(
@@ -628,9 +604,6 @@ fun CloudPhotoItem(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            // Restore: Circular LoadAnimation for remote items
-            LoadAnimation(modifier = Modifier.size(48.dp))
-
             if (remotePhoto != null) {
                 val fileId = remotePhoto.previewRemoteId ?: remotePhoto.remoteId
                 val imageRequest = remember(fileId) {
@@ -641,7 +614,7 @@ fun CloudPhotoItem(
                         .diskCacheKey("fid_$fileId")
                         .allowHardware(true)
                         .bitmapConfig(android.graphics.Bitmap.Config.RGB_565)
-                        .crossfade(200)
+                        .crossfade(false)
                         .build()
                 }
                 
@@ -649,12 +622,7 @@ fun CloudPhotoItem(
                     imageLoader = ImageLoaderModule.thumbnailImageLoader,
                     model = imageRequest,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            // Apply entrance alpha ONLY to the image
-                            alpha = if (skipEntrance) 1f else animatedValues
-                        },
+                    modifier = Modifier.fillMaxSize(),
                     contentDescription = stringResource(id = R.string.photo),
                     placeholder = null
                 )
